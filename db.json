@@ -1,0 +1,40 @@
+{
+  "transactions": [
+    {
+      "description": "Test Today",
+      "amountUSD": 1.2048192771084338,
+      "originalAmount": 50,
+      "currency": "UAH",
+      "type": "expense",
+      "category": "Other",
+      "date": "2025-11-27",
+      "id": 11198056
+    },
+    {
+      "description": "Test Transaction",
+      "amountUSD": 2.4096385542168677,
+      "originalAmount": 100,
+      "currency": "UAH",
+      "type": "expense",
+      "category": "Food",
+      "date": "2025-11-27",
+      "id": 63241603
+    },
+    {
+      "description": "Test Transaction",
+      "amountUSD": 24.096385542168676,
+      "originalAmount": 1000,
+      "currency": "UAH",
+      "type": "income",
+      "category": "Food",
+      "date": "2025-11-26",
+      "id": 51643573
+    }
+  ],
+  "categories": [
+    "2212",
+    "313121",
+    "аппа",
+    "віфґсввс"
+  ]
+}

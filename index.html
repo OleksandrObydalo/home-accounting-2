@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Finance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <div style="position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem;">
+                <select id="theme-selector" style="width: auto; padding: 0.5rem;">
+                    <option value="dark">Dark</option>
+                    <option value="tokyo">Tokyo Night</option>
+                    <option value="light">Light</option>
+                    <option value="solarized">Solarized Light</option>
+                </select>
+                <select id="language-selector" style="width: auto; padding: 0.5rem;">
+                    <option value="en">English</option>
+                    <option value="ua">Українська</option>
+                    <option value="de">Deutsch</option>
+                </select>
+            </div>
+            <h1 data-i18n="appTitle">Antigravity Finance</h1>
+            <p data-i18n="appSubtitle">Your personal wealth tracker</p>
+        </header>
+
+        <main>
+            <!-- Dashboard Cards -->
+            <section class="dashboard">
+                <div class="card balance-card">
+                    <h3 data-i18n="totalBalance">Total Balance (USD)</h3>
+                    <div class="amount" id="total-balance">$0.00</div>
+                </div>
+                <div class="card income-card">
+                    <h3 data-i18n="totalIncome">Total Income</h3>
+                    <div class="amount positive" id="total-income">+$0.00</div>
+                </div>
+                <div class="card expense-card">
+                    <h3 data-i18n="totalExpenses">Total Expenses</h3>
+                    <div class="amount negative" id="total-expense">-$0.00</div>
+                </div>
+            </section>
+
+            <div class="content-grid">
+                <!-- Transaction Form -->
+                <section class="form-section card">
+                    <h2 data-i18n="addTransaction">Add Transaction</h2>
+                    <form id="transaction-form">
+                        <input type="hidden" id="transaction-id">
+                        <div class="form-group">
+                            <label for="description" data-i18n="description">Description</label>
+                            <input type="text" id="description" placeholder="e.g. Grocery, Salary" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date" data-i18n="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="amount" data-i18n="amount">Amount</label>
+                                <input type="number" id="amount" placeholder="0.00" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="currency" data-i18n="currency">Currency</label>
+                                <select id="currency">
+                                    <option value="UAH">UAH (₴)</option>
+                                    <option value="USD">USD ($)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="type" data-i18n="type">Type</label>
+                                <select id="type">
+                                    <option value="expense" data-i18n="expense">Expense</option>
+                                    <option value="income" data-i18n="income">Income</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <label for="category" data-i18n="category">Category</label>
+                                    <button type="button" id="add-category-btn"
+                                        style="background: none; border: none; color: var(--accent-color); cursor: pointer; font-size: 0.8rem;">+
+                                        New</button>
+                                </div>
+                                <select id="category">
+                                    <option value="Food" data-i18n="catFood">Food</option>
+                                    <option value="Transport" data-i18n="catTransport">Transport</option>
+                                    <option value="Housing" data-i18n="catHousing">Housing</option>
+                                    <option value="Entertainment" data-i18n="catEntertainment">Entertainment</option>
+                                    <option value="Salary" data-i18n="catSalary">Salary</option>
+                                    <option value="Other" data-i18n="catOther">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" id="submit-btn" data-i18n="btnAdd">Add
+                                Transaction</button>
+                            <button type="button" id="cancel-edit-btn" class="btn-secondary" style="display: none;"
+                                data-i18n="btnCancel">Cancel</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Chart Section -->
+                <section class="chart-section card">
+                    <h2 data-i18n="expensesByCategory">Expenses by Category</h2>
+                    <div class="chart-container">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Recent Transactions -->
+            <section class="transactions-section card">
+                <div class="section-header">
+                    <h2 data-i18n="recentTransactions">Recent Transactions</h2>
+                    <div class="filters" style="display: flex; gap: 0.5rem; align-items: center;">
+                        <select id="filter-month" style="padding: 0.5rem;">
+                            <option value="all" data-i18n="allMonths">All Months</option>
+                            <option value="0">January</option>
+                            <option value="1">February</option>
+                            <option value="2">March</option>
+                            <option value="3">April</option>
+                            <option value="4">May</option>
+                            <option value="5">June</option>
+                            <option value="6">July</option>
+                            <option value="7">August</option>
+                            <option value="8">September</option>
+                            <option value="9">October</option>
+                            <option value="10">November</option>
+                            <option value="11">December</option>
+                        </select>
+                        <select id="filter-year" style="padding: 0.5rem;">
+                            <option value="all" data-i18n="allYears">All Years</option>
+                            <!-- Years will be populated dynamically -->
+                        </select>
+                        <button id="clear-btn" class="btn-text" data-i18n="clearAll">Clear All</button>
+                    </div>
+                </div>
+                <ul id="transaction-list" class="transaction-list">
+                    <!-- Transactions will be added here -->
+                </ul>
+            </section>
+        </main>
+    </div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal">
+            <h3 id="modal-title">Confirmation</h3>
+            <p id="modal-message">Are you sure?</p>
+            <div class="modal-actions">
+                <button id="modal-cancel" class="modal-btn cancel">Cancel</button>
+                <button id="modal-confirm" class="modal-btn confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Modal -->
+    <div id="input-modal" class="modal-overlay">
+        <div class="modal">
+            <h3 id="input-modal-title">Enter Value</h3>
+            <p id="input-modal-message"></p>
+            <input type="text" id="input-modal-value" class="modal-input" placeholder="...">
+            <div class="modal-actions">
+                <button id="input-modal-cancel" class="modal-btn cancel">Cancel</button>
+                <button id="input-modal-confirm" class="modal-btn confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=5"></script>
+</body>
+
+</html>
