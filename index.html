@@ -9,7 +9,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="calendar-styles.css">
 </head>
 
 <body>
@@ -116,9 +118,34 @@
 
                 <!-- Chart Section -->
                 <section class="chart-section card">
-                    <h2 data-i18n="expensesByCategory">Expenses by Category</h2>
+                    <div class="chart-header">
+                        <h2 data-i18n="dataVisualization">Data Visualization</h2>
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-chart="expenses"
+                                data-i18n="tabExpenses">Expenses</button>
+                            <button class="chart-tab" data-chart="income" data-i18n="tabIncome">Income</button>
+                            <button class="chart-tab" data-chart="trends" data-i18n="tabTrends">Trends</button>
+                            <button class="chart-tab" data-chart="comparison"
+                                data-i18n="tabComparison">Comparison</button>
+                        </div>
+                    </div>
                     <div class="chart-container">
-                        <canvas id="expenseChart"></canvas>
+                        <canvas id="expenseChart" class="chart-canvas active"></canvas>
+                        <canvas id="incomeChart" class="chart-canvas"></canvas>
+                        <canvas id="trendsChart" class="chart-canvas"></canvas>
+                        <canvas id="comparisonChart" class="chart-canvas"></canvas>
+                    </div>
+                </section>
+
+                <!-- Budget Section -->
+                <section class="budget-section card">
+                    <div class="section-header">
+                        <h2 data-i18n="budgetTitle">Budget Goals</h2>
+                        <button id="set-budget-btn" class="btn-text" data-i18n="setBudget"
+                            style="font-size: 0.9rem; color: var(--accent-color);">+ Set Budget</button>
+                    </div>
+                    <div id="budget-list" class="budget-list">
+                        <!-- Budgets will be added here -->
                     </div>
                 </section>
             </div>
@@ -127,7 +154,15 @@
             <section class="transactions-section card">
                 <div class="section-header">
                     <h2 data-i18n="recentTransactions">Recent Transactions</h2>
-                    <div class="filters" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                        <button id="view-list-btn" class="btn-secondary" style="padding: 0.5rem 1rem; width: auto;"
+                            data-i18n="viewList">List</button>
+                        <button id="view-calendar-btn" class="btn-secondary" style="padding: 0.5rem 1rem; width: auto;"
+                            data-i18n="viewCalendar">Calendar</button>
+                    </div>
+                    <div class="filters" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="search-input" placeholder="Search..."
+                            style="padding: 0.5rem; border-radius: 8px; border: var(--glass-border); background: var(--input-bg); color: var(--text-primary);">
                         <select id="filter-month" style="padding: 0.5rem;">
                             <option value="all" data-i18n="allMonths">All Months</option>
                             <option value="0">January</option>
@@ -147,12 +182,17 @@
                             <option value="all" data-i18n="allYears">All Years</option>
                             <!-- Years will be populated dynamically -->
                         </select>
+                        <button id="export-csv-btn" class="btn-export" data-i18n="exportCSV">Export CSV</button>
+                        <button id="export-excel-btn" class="btn-export" data-i18n="exportExcel">Export Excel</button>
                         <button id="clear-btn" class="btn-text" data-i18n="clearAll">Clear All</button>
                     </div>
                 </div>
                 <ul id="transaction-list" class="transaction-list">
                     <!-- Transactions will be added here -->
                 </ul>
+                <div id="calendar-view" style="display: none;">
+                    <div id="calendar-grid"></div>
+                </div>
             </section>
         </main>
     </div>
@@ -183,7 +223,30 @@
         </div>
     </div>
 
-    <script src="script.js?v=5"></script>
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="modal-overlay">
+        <div class="modal">
+            <h3 data-i18n="setBudget">Set Budget</h3>
+            <div class="form-group">
+                <label for="budget-category" data-i18n="category">Category</label>
+                <select id="budget-category" class="modal-input"
+                    style="width: 100%; padding: 0.5rem; margin-bottom: 1rem; background: var(--input-bg); border: var(--glass-border); color: var(--text-primary); border-radius: 8px;">
+                    <!-- Categories populated dynamically -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="budget-amount" data-i18n="amount">Amount (USD)</label>
+                <input type="number" id="budget-amount" class="modal-input" placeholder="0.00" step="0.01"
+                    style="width: 100%; padding: 0.5rem; background: var(--input-bg); border: var(--glass-border); color: var(--text-primary); border-radius: 8px;">
+            </div>
+            <div class="modal-actions">
+                <button id="close-budget-modal" class="modal-btn cancel" data-i18n="btnCancel">Cancel</button>
+                <button id="save-budget-btn" class="modal-btn confirm">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=7"></script>
 </body>
 
 </html>

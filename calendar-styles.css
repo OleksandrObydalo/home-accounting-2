@@ -1,0 +1,165 @@
+/* Calendar View Styles */
+#calendar-view {
+    margin-top: 1rem;
+}
+
+.calendar-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.calendar-header h3 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+}
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.calendar-day-name {
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.calendar-grid-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    background: var(--card-bg);
+    border: var(--glass-border);
+    border-radius: 8px;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.calendar-day.empty {
+    background: transparent;
+    border: none;
+    cursor: default;
+}
+
+.calendar-day:not(.empty):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.calendar-day .day-number {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.calendar-day .day-amount {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+}
+
+.calendar-day .day-count {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    margin-top: 0.1rem;
+}
+
+/* Color coding for spending levels */
+.calendar-day.low {
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), rgba(34, 197, 94, 0.1));
+    border-color: rgba(74, 222, 128, 0.3);
+}
+
+.calendar-day.low .day-amount {
+    color: #4ade80;
+}
+
+.calendar-day.medium {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+    border-color: rgba(251, 191, 36, 0.3);
+}
+
+.calendar-day.medium .day-amount {
+    color: #fbbf24;
+}
+
+.calendar-day.high {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.1), rgba(239, 68, 68, 0.1));
+    border-color: rgba(248, 113, 113, 0.3);
+}
+
+.calendar-day.high .day-amount {
+    color: #f87171;
+}
+
+@media (max-width: 768px) {
+    .calendar-day {
+        padding: 0.25rem;
+    }
+
+    .calendar-day .day-number {
+        font-size: 0.9rem;
+    }
+
+    .calendar-day .day-amount {
+        font-size: 0.7rem;
+    }
+
+    .calendar-day .day-count {
+        font-size: 0.6rem;
+    }
+}
+
+/* Mobile Optimization */
+@media (max-width: 640px) {
+
+    .calendar-days,
+    .calendar-grid-days {
+        gap: 2px;
+        /* Tighter gap for mobile */
+    }
+
+    .calendar-day {
+        border-radius: 4px;
+        padding: 2px;
+    }
+
+    .calendar-day-name {
+        padding: 0.25rem;
+        font-size: 0.8rem;
+    }
+
+    .calendar-day .day-number {
+        font-size: 0.8rem;
+        margin-bottom: 0;
+    }
+
+    .calendar-day .day-amount {
+        font-size: 0.6rem;
+        margin-top: 0;
+    }
+
+    /* Hide day count on very small screens to save space */
+    .calendar-day .day-count {
+        display: none;
+    }
+
+    .calendar-header h3 {
+        font-size: 1.2rem;
+    }
+}

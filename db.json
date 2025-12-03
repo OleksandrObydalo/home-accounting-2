@@ -11,24 +11,64 @@
       "id": 11198056
     },
     {
-      "description": "Test Transaction",
-      "amountUSD": 2.4096385542168677,
-      "originalAmount": 100,
+      "description": "1",
+      "amountUSD": 294.26506024096386,
+      "originalAmount": 12212,
       "currency": "UAH",
       "type": "expense",
       "category": "Food",
       "date": "2025-11-27",
-      "id": 63241603
+      "id": 48198192
     },
     {
-      "description": "Test Transaction",
+      "description": "2",
+      "amountUSD": 511.13253012048193,
+      "originalAmount": 21212,
+      "currency": "UAH",
+      "type": "expense",
+      "category": "Food",
+      "date": "2025-11-27",
+      "id": 6357937
+    },
+    {
+      "description": "test1",
+      "amountUSD": 240.96385542168676,
+      "originalAmount": 10000,
+      "currency": "UAH",
+      "type": "expense",
+      "category": "Food",
+      "date": "2025-10-15",
+      "id": 24173367
+    },
+    {
+      "description": "test2",
+      "amountUSD": 48.19277108433735,
+      "originalAmount": 2000,
+      "currency": "UAH",
+      "type": "expense",
+      "category": "Food",
+      "date": "2025-10-21",
+      "id": 20738761
+    },
+    {
+      "description": "Test Edit 2",
       "amountUSD": 24.096385542168676,
       "originalAmount": 1000,
       "currency": "UAH",
-      "type": "income",
+      "type": "expense",
       "category": "Food",
-      "date": "2025-11-26",
-      "id": 51643573
+      "date": "2025-11-28",
+      "id": 2648267
+    },
+    {
+      "description": "Test Transaction",
+      "amountUSD": 48.19277108433735,
+      "originalAmount": 2000,
+      "currency": "UAH",
+      "type": "income",
+      "category": "Housing",
+      "date": "2025-12-03",
+      "id": 19677372
     }
   ],
   "categories": [
@@ -36,5 +76,9 @@
     "313121",
     "аппа",
     "віфґсввс"
-  ]
+  ],
+  "budgets": {
+    "Food": 10000,
+    "Housing": 10000
+  }
 }

@@ -18,7 +18,7 @@ const readDB = () => {
         const data = fs.readFileSync(DB_FILE, 'utf8');
         return JSON.parse(data);
     } catch (err) {
-        return { transactions: [], categories: [] };
+        return { transactions: [], categories: [], budgets: {} };
     }
 };
 
@@ -103,6 +103,28 @@ app.post('/api/categories', (req, res) => {
     } else {
         res.status(400).json({ message: 'Category already exists' });
     }
+});
+
+// GET all budgets
+app.get('/api/budgets', (req, res) => {
+    const db = readDB();
+    res.json(db.budgets || {});
+});
+
+// POST/UPDATE budget
+app.post('/api/budgets', (req, res) => {
+    const db = readDB();
+    const { category, limit } = req.body;
+
+    if (!category || !limit || isNaN(limit)) {
+        return res.status(400).json({ message: 'Invalid category or limit' });
+    }
+
+    if (!db.budgets) db.budgets = {};
+    db.budgets[category] = parseFloat(limit);
+    writeDB(db);
+
+    res.status(200).json({ category, limit: db.budgets[category] });
 });
 
 app.listen(PORT, () => {
