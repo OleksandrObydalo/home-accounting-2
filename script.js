@@ -1,6 +1,18 @@
 // Constants
-const EXCHANGE_RATE = 41.5; // 1 USD = 41.5 UAH (Mock rate)
 const API_URL = 'http://localhost:3000/api/transactions';
+
+// Exchange rates (loaded dynamically from API)
+let exchangeRates = {
+    base: 'USD',
+    timestamp: null,
+    rates: {
+        USD: 1,
+        UAH: 41.5, // Fallback
+        EUR: 0.92,
+        GBP: 0.79,
+        PLN: 4.05
+    }
+};
 
 // Translations
 const translations = {
@@ -56,7 +68,14 @@ const translations = {
         trendsExpenses: "Expenses",
         trendsIncome: "Income",
         comparisonCurrent: "Current Period",
-        comparisonPrevious: "Previous Period"
+        comparisonPrevious: "Previous Period",
+        exchangeRates: "Exchange Rates",
+        lastUpdated: "Last Updated",
+        refreshRates: "Refresh Rates",
+        currencyEUR: "EUR (€)",
+        currencyGBP: "GBP (£)",
+        currencyPLN: "PLN (zł)",
+        baseCurrency: "Base: USD"
     },
     ua: {
         appTitle: "Antigravity Фінанси",
@@ -109,7 +128,14 @@ const translations = {
         trendsExpenses: "Витрати",
         trendsIncome: "Доходи",
         comparisonCurrent: "Поточний період",
-        comparisonPrevious: "Попередній період"
+        comparisonPrevious: "Попередній період",
+        exchangeRates: "Курси валют",
+        lastUpdated: "Оновлено",
+        refreshRates: "Оновити курси",
+        currencyEUR: "EUR (€)",
+        currencyGBP: "GBP (£)",
+        currencyPLN: "PLN (zł)",
+        baseCurrency: "Базова: USD"
     },
     de: {
         appTitle: "Antigravity Finanzen",
@@ -156,7 +182,14 @@ const translations = {
         trendsExpenses: "Ausgaben",
         trendsIncome: "Einnahmen",
         comparisonCurrent: "Aktueller Zeitraum",
-        comparisonPrevious: "Vorheriger Zeitraum"
+        comparisonPrevious: "Vorheriger Zeitraum",
+        exchangeRates: "Wechselkurse",
+        lastUpdated: "Zuletzt aktualisiert",
+        refreshRates: "Kurse aktualisieren",
+        currencyEUR: "EUR (€)",
+        currencyGBP: "GBP (£)",
+        currencyPLN: "PLN (zł)",
+        baseCurrency: "Basis: USD"
     }
 };
 
@@ -427,6 +460,78 @@ function formatCurrency(amount) {
     return '$' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
 }
 
+// Fetch Exchange Rates
+async function fetchExchangeRates() {
+    try {
+        const res = await fetch('http://localhost:3000/api/exchange-rates');
+        if (res.ok) {
+            exchangeRates = await res.json();
+            renderExchangeRates();
+        }
+    } catch (err) {
+        console.error('Error fetching exchange rates:', err);
+        // Use fallback rates already in exchangeRates
+    }
+}
+
+// Refresh Exchange Rates
+async function refreshExchangeRates() {
+    try {
+        const res = await fetch('http://localhost:3000/api/exchange-rates/refresh');
+        if (res.ok) {
+            exchangeRates = await res.json();
+            renderExchangeRates();
+            showToast('Exchange rates updated!', 'success');
+        } else {
+            showToast('Failed to refresh rates', 'error');
+        }
+    } catch (err) {
+        console.error('Error refreshing exchange rates:', err);
+        showToast('Error refreshing rates', 'error');
+    }
+}
+
+// Render Exchange Rates
+function renderExchangeRates() {
+    const ratesListEl = document.getElementById('rates-list');
+    const lastUpdatedEl = document.getElementById('last-updated');
+
+    if (!ratesListEl || !lastUpdatedEl) return;
+
+    ratesListEl.innerHTML = '';
+
+    // Display rates for supported currencies (excluding USD which is base)
+    const currenciesToShow = ['UAH', 'EUR', 'GBP', 'PLN'];
+
+    currenciesToShow.forEach(currency => {
+        if (exchangeRates.rates[currency]) {
+            const rate = exchangeRates.rates[currency];
+            const rateItem = document.createElement('div');
+            rateItem.className = 'rate-item';
+
+            const currencySymbols = {
+                'UAH': '₴',
+                'EUR': '€',
+                'GBP': '£',
+                'PLN': 'zł'
+            };
+
+            rateItem.innerHTML = `
+                <span class="rate-currency">${currency} (${currencySymbols[currency]})</span>
+                <span class="rate-value">${rate.toFixed(4)}</span>
+            `;
+
+            ratesListEl.appendChild(rateItem);
+        }
+    });
+
+    // Update last updated time
+    if (exchangeRates.timestamp) {
+        const date = new Date(exchangeRates.timestamp);
+        lastUpdatedEl.innerText = `${translations[currentLang].lastUpdated}: ${date.toLocaleString()}`;
+    }
+}
+
 // Generate ID
 function generateID() {
     return Math.floor(Math.random() * 100000000);
@@ -593,9 +698,13 @@ async function handleFormSubmit(e) {
         return;
     }
 
+    // Convert to USD using current exchange rate
     let amountUSD = amountInput;
-    if (currency === 'UAH') {
-        amountUSD = amountInput / EXCHANGE_RATE;
+    let exchangeRate = 1;
+
+    if (currency !== 'USD' && exchangeRates.rates[currency]) {
+        exchangeRate = exchangeRates.rates[currency];
+        amountUSD = amountInput / exchangeRate;
     }
 
     const transaction = {
@@ -603,6 +712,7 @@ async function handleFormSubmit(e) {
         amountUSD,
         originalAmount: amountInput,
         currency,
+        exchangeRate, // Store the rate used at transaction time
         type,
         category,
         date: dateValue
@@ -1563,5 +1673,29 @@ if (viewCalendarBtn) {
     viewCalendarBtn.addEventListener('click', () => toggleView('calendar'));
 }
 
+// Refresh exchange rates button
+const refreshRatesBtn = document.getElementById('refresh-rates-btn');
+if (refreshRatesBtn) {
+    refreshRatesBtn.addEventListener('click', refreshExchangeRates);
+}
+
+// Language selector event listener
+if (langSelector) {
+    langSelector.addEventListener('change', (e) => {
+        updateLanguage(e.target.value);
+    });
+}
+
+// Theme selector event listener
+if (themeSelector) {
+    themeSelector.addEventListener('change', (e) => {
+        updateTheme(e.target.value);
+    });
+}
+
 // Start
+updateTheme(currentTheme); // Initialize theme
+updateLanguage(currentLang); // Initialize language
+fetchExchangeRates(); // Fetch rates first
 fetchTransactions();
+loadCategories();

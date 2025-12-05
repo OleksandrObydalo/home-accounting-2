@@ -51,6 +51,26 @@
                 </div>
             </section>
 
+            <!-- Exchange Rates Card -->
+            <section class="exchange-rates-section card">
+                <div class="section-header">
+                    <h2 data-i18n="exchangeRates">Exchange Rates</h2>
+                    <button id="refresh-rates-btn" class="btn-text"
+                        style="font-size: 0.9rem; color: var(--accent-color);" data-i18n="refreshRates">🔄 Refresh
+                        Rates</button>
+                </div>
+                <p class="base-currency" data-i18n="baseCurrency"
+                    style="margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.9rem;">Base: USD</p>
+                <div id="rates-list" class="rates-list">
+                    <!-- Exchange rates will be added here -->
+                </div>
+                <p id="last-updated" class="last-updated"
+                    style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.8rem;"></p>
+                <a href="https://www.exchangerate-api.com" target="_blank" class="attribution-link"
+                    style="display: block; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-secondary); text-decoration: none; opacity: 0.6;">Rates
+                    By Exchange Rate API</a>
+            </section>
+
             <div class="content-grid">
                 <!-- Transaction Form -->
                 <section class="form-section card">

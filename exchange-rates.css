@@ -1,0 +1,66 @@
+/* Exchange Rates Section */
+.exchange-rates-section {
+    margin-bottom: 2rem;
+}
+
+.rates-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.rate-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background 0.2s ease;
+}
+
+.rate-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.rate-currency {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.rate-value {
+    font-weight: 600;
+    color: var(--accent-color);
+    font-size: 1.05rem;
+}
+
+.last-updated {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 1rem;
+}
+
+.attribution-link {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.attribution-link:hover {
+    opacity: 1;
+}
+
+@media (max-width: 640px) {
+    .rates-list {
+        grid-template-columns: 1fr;
+    }
+
+    .rate-item {
+        padding: 0.75rem;
+    }
+}

@@ -3,6 +3,7 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const https = require('https');
 
 const app = express();
 const PORT = 3000;
@@ -18,7 +19,7 @@ const readDB = () => {
         const data = fs.readFileSync(DB_FILE, 'utf8');
         return JSON.parse(data);
     } catch (err) {
-        return { transactions: [], categories: [], budgets: {} };
+        return { transactions: [], categories: [], budgets: {}, exchangeRates: null };
     }
 };
 
@@ -125,6 +126,100 @@ app.post('/api/budgets', (req, res) => {
     writeDB(db);
 
     res.status(200).json({ category, limit: db.budgets[category] });
+});
+
+// Helper to fetch exchange rates from API
+const fetchExchangeRatesFromAPI = () => {
+    return new Promise((resolve, reject) => {
+        const url = 'https://open.er-api.com/v6/latest/USD';
+
+        https.get(url, (resp) => {
+            let data = '';
+
+            resp.on('data', (chunk) => {
+                data += chunk;
+            });
+
+            resp.on('end', () => {
+                try {
+                    const json = JSON.parse(data);
+                    if (json.result === 'success') {
+                        resolve({
+                            base: json.base_code,
+                            timestamp: json.time_last_update_unix * 1000, // Convert to milliseconds
+                            rates: json.rates
+                        });
+                    } else {
+                        reject(new Error('API returned unsuccessful result'));
+                    }
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }).on('error', (err) => {
+            reject(err);
+        });
+    });
+};
+
+// GET current exchange rates (cached)
+app.get('/api/exchange-rates', async (req, res) => {
+    const db = readDB();
+
+    // Check if we have cached rates
+    if (db.exchangeRates && db.exchangeRates.timestamp) {
+        const oneHour = 60 * 60 * 1000; // 1 hour in milliseconds
+        const now = Date.now();
+        const age = now - db.exchangeRates.timestamp;
+
+        // If cache is less than 1 hour old, return cached rates
+        if (age < oneHour) {
+            return res.json(db.exchangeRates);
+        }
+    }
+
+    // Cache is stale or doesn't exist, try to fetch new rates
+    try {
+        const rates = await fetchExchangeRatesFromAPI();
+        db.exchangeRates = rates;
+        writeDB(db);
+        res.json(rates);
+    } catch (err) {
+        console.error('Error fetching exchange rates:', err);
+
+        // If we have old cached rates, return them as fallback
+        if (db.exchangeRates) {
+            res.json(db.exchangeRates);
+        } else {
+            // No cached rates and API failed, return hardcoded fallback
+            const fallbackRates = {
+                base: 'USD',
+                timestamp: Date.now(),
+                rates: {
+                    USD: 1,
+                    UAH: 41.5,
+                    EUR: 0.92,
+                    GBP: 0.79,
+                    PLN: 4.05
+                }
+            };
+            res.json(fallbackRates);
+        }
+    }
+});
+
+// GET exchange rates with forced refresh
+app.get('/api/exchange-rates/refresh', async (req, res) => {
+    try {
+        const rates = await fetchExchangeRatesFromAPI();
+        const db = readDB();
+        db.exchangeRates = rates;
+        writeDB(db);
+        res.json(rates);
+    } catch (err) {
+        console.error('Error refreshing exchange rates:', err);
+        res.status(500).json({ error: 'Failed to refresh exchange rates' });
+    }
 });
 
 app.listen(PORT, () => {
